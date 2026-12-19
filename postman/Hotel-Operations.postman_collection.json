@@ -1,0 +1,16 @@
+{
+  "info": { "name": "Hotel Operations API", "description": "CRUD and workflow requests for the Hotel Room Reservation and Housekeeping System.", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:8080/api" }],
+  "item": [
+    { "name": "Room types - create", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "url": "{{baseUrl}}/room-types", "body": { "mode": "raw", "raw": "{\n  \"typeName\": \"Standard King\",\n  \"description\": \"King bed and workspace\",\n  \"baseRate\": 120.00,\n  \"maxOccupancy\": 2\n}" } } },
+    { "name": "Room types - list", "request": { "method": "GET", "url": "{{baseUrl}}/room-types" } },
+    { "name": "Rooms - create", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "url": "{{baseUrl}}/rooms", "body": { "mode": "raw", "raw": "{\n  \"roomNumber\": \"101\",\n  \"floor\": 1,\n  \"roomTypeId\": 1,\n  \"roomStatus\": \"READY\",\n  \"active\": true\n}" } } },
+    { "name": "Guests - create", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "url": "{{baseUrl}}/guests", "body": { "mode": "raw", "raw": "{\n  \"guestCode\": \"GST-101\",\n  \"fullName\": \"Demo Guest\",\n  \"email\": \"guest@example.test\",\n  \"identityType\": \"Passport\",\n  \"identityReference\": \"P-99999\"\n}" } } },
+    { "name": "Reservations - create", "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "url": "{{baseUrl}}/reservations", "body": { "mode": "raw", "raw": "{\n  \"reservationNumber\": \"RES-101\",\n  \"guestId\": 1,\n  \"roomId\": 1,\n  \"checkInDate\": \"2027-02-10\",\n  \"checkOutDate\": \"2027-02-13\",\n  \"guestCount\": 2,\n  \"bookingStatus\": \"CONFIRMED\",\n  \"totalAmount\": 360.00\n}" } } },
+    { "name": "Rooms - availability", "request": { "method": "GET", "url": "{{baseUrl}}/rooms/availability?from=2027-02-10&to=2027-02-13" } },
+    { "name": "Reservations - check in", "request": { "method": "POST", "url": "{{baseUrl}}/reservations/1/check-in" } },
+    { "name": "Reservations - check out", "request": { "method": "POST", "url": "{{baseUrl}}/reservations/1/check-out" } },
+    { "name": "Tasks - complete", "request": { "method": "PUT", "header": [{"key":"Content-Type","value":"application/json"}], "url": "{{baseUrl}}/housekeeping-tasks/1", "body": { "mode": "raw", "raw": "{\n  \"roomId\": 1,\n  \"reservationId\": 1,\n  \"taskDate\": \"2027-02-13\",\n  \"taskType\": \"CLEANING\",\n  \"assignedTo\": \"Sam\",\n  \"taskStatus\": \"COMPLETED\",\n  \"remarks\": \"Completed\"\n}" } } },
+    { "name": "Rooms - delete permitted", "request": { "method": "DELETE", "url": "{{baseUrl}}/rooms/99" } }
+  ]
+}

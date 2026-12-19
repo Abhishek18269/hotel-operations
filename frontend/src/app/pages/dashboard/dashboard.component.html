@@ -1,0 +1,10 @@
+<section class="page-heading"><div><h2>Welcome back</h2><p>Today’s occupancy and room-readiness snapshot.</p></div><a routerLink="/reservations" class="button primary">New reservation</a></section>
+<p class="alert error" *ngIf="error">{{ error }}</p>
+<ng-container *ngIf="data as d"><section class="stat-grid">
+  <article class="stat"><span>Total rooms</span><strong>{{d.rooms}}</strong><small>Inventory managed</small></article>
+  <article class="stat success"><span>Ready rooms</span><strong>{{d.readyRooms}}</strong><small>Available for service</small></article>
+  <article class="stat warning"><span>Occupied</span><strong>{{d.occupiedRooms}}</strong><small>Guests in house</small></article>
+  <article class="stat danger"><span>Need cleaning</span><strong>{{d.cleaningRooms}}</strong><small>{{d.pendingHousekeepingTasks}} open tasks</small></article>
+</section><section class="panel split"><div><div class="panel-title"><div><h3>Rooms requiring attention</h3><p>Complete their cleaning tasks to make them ready.</p></div><a routerLink="/housekeeping">Open board →</a></div>
+  <div *ngIf="d.roomsRequiringCleaning.length; else allReady" class="room-list"><div *ngFor="let room of d.roomsRequiringCleaning"><b>Room {{room.roomNumber}}</b><span>{{room.roomTypeName}}</span><em class="badge CLEANING">Cleaning</em></div></div><ng-template #allReady><p class="empty">No rooms are awaiting cleaning.</p></ng-template>
+</div><div class="workflow"><p class="eyebrow">DAILY WORKFLOW</p><h3>{{d.activeReservations}} active stays</h3><p>Check guests in, check them out, then let housekeeping return rooms to ready status.</p><a routerLink="/reservations" class="button secondary">Manage stays</a></div></section></ng-container>

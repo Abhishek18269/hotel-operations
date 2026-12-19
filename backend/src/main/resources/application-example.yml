@@ -1,0 +1,5 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/hotel_operations?useSSL=false&serverTimezone=UTC
+    username: root
+    password: replace-with-your-local-password

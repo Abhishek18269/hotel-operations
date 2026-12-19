@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: hotel-operations-api
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/hotel_operations?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  jackson:
+    default-property-inclusion: non_null
+server:
+  error:
+    include-message: never

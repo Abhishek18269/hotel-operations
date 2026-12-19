@@ -1,0 +1,16 @@
+backend/target/
+backend/.m2/
+backend/data/
+backend/*.log
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/*.log
+.tools/
+.requirements_frames/
+spring-petclinic/
+.idea/
+.vscode/
+*.iml
+.env
+application-local.yml
