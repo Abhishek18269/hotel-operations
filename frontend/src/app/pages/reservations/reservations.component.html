@@ -1,23 +1,23 @@
-<section class="page-heading"><div><p class="section-kicker">STAY MANAGEMENT</p><h2>Reservations</h2><p>Choose dates and a room; the stay total is calculated automatically from its nightly rate.</p></div></section>
+<section class="page-heading reservation-heading"><div><p class="section-kicker">STAY MANAGEMENT</p><h2>Reservations</h2><p>Create a stay, check live availability, and manage every arrival from one place.</p></div><div class="heading-note"><span aria-hidden="true">↗</span> Availability is checked against active stays</div></section>
 <p class="alert error" *ngIf="error">{{error}}</p><p class="alert success-message" *ngIf="success">{{success}}</p>
 
 <section class="panel form-panel reservation-form-panel">
-  <div class="panel-title"><div><h3>{{editingId ? 'Edit reservation' : 'New reservation'}}</h3><p>The room price is based on its assigned room type and the number of nights.</p></div><button type="button" class="button ghost" (click)="cancelEdit()">Clear form</button></div>
+  <div class="panel-title form-panel-title"><div><p class="section-kicker">{{editingId ? 'UPDATE STAY' : 'NEW STAY'}}</p><h3>{{editingId ? 'Edit reservation' : 'Create a reservation'}}</h3><p>The total updates from the room&rsquo;s nightly rate and length of stay.</p></div><button type="button" class="button ghost" (click)="cancelEdit()">Clear form</button></div>
   <form [formGroup]="form" (ngSubmit)="save()"><div class="form-grid reservation-grid">
     <label>Reservation number<input formControlName="reservationNumber"><small *ngIf="invalid('reservationNumber')">Required.</small></label>
     <label>Guest<select formControlName="guestId"><option value="">Choose guest</option><option *ngFor="let guest of guests" [value]="guest.id">{{guest.guestCode}} — {{guest.fullName}}</option></select><small *ngIf="invalid('guestId')">Choose a guest.</small></label>
     <label>Check-in<input type="date" formControlName="checkInDate"></label>
     <label>Check-out<input type="date" formControlName="checkOutDate"></label>
-    <div class="availability-control"><button type="button" class="button secondary" (click)="findAvailability()">Check availability</button></div>
+    <div class="availability-control"><button type="button" class="button secondary" (click)="findAvailability()"><span aria-hidden="true">⌕</span> Check availability</button></div>
     <label>Available room<select formControlName="roomId"><option value="">{{searched ? 'Choose available room' : 'Check dates first'}}</option><option *ngFor="let room of availableRooms" [value]="room.id">{{room.roomNumber}} · {{room.roomTypeName}} · {{roomRate(room) | currency:'INR'}} / night</option></select><small *ngIf="invalid('roomId')">Choose an available room.</small></label>
     <label>Guest count<input type="number" min="1" formControlName="guestCount"></label>
     <div class="stay-cost" [class.ready]="selectedRoom && stayNights"><span>Calculated stay amount</span><strong>{{totalAmount | currency:'INR'}}</strong><small *ngIf="selectedRoom && stayNights; else chooseRoom">{{nightlyRate | currency:'INR'}} / night × {{stayNights}} night{{stayNights === 1 ? '' : 's'}}</small><ng-template #chooseRoom><small>Select valid dates and a room to see the total.</small></ng-template></div>
   </div><div class="form-actions"><button class="button primary" type="submit">{{editingId ? 'Save changes' : 'Create reservation'}}</button></div></form>
 </section>
 
-<section class="panel">
-  <div class="panel-title"><div><h3>Bookings</h3><p>Checkout automatically sends a pending cleaning task to the housekeeping board.</p></div></div>
-  <div class="table-wrap"><table><thead><tr><th>Reservation</th><th>Guest</th><th>Room</th><th>Stay</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>
+<section class="panel bookings-panel">
+  <div class="panel-title bookings-title"><div><p class="section-kicker">STAY DIRECTORY</p><h3>Bookings</h3><p>Checkout automatically sends a cleaning task to the housekeeping board.</p></div><span class="count-pill">{{ reservations.length }} booking{{ reservations.length === 1 ? '' : 's' }}</span></div>
+  <div class="table-wrap"><table class="data-table reservation-table"><thead><tr><th>Reservation</th><th>Guest</th><th>Room</th><th>Stay</th><th>Amount</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
     <tr *ngFor="let r of reservations"><td><b>{{r.reservationNumber}}</b></td><td>{{r.guestName}}</td><td>{{r.roomNumber}}</td><td>{{r.checkInDate}} → {{r.checkOutDate}}<br><small>{{reservationNights(r)}} night{{reservationNights(r) === 1 ? '' : 's'}} · {{r.guestCount}} guest(s)</small></td><td><b>{{r.totalAmount | currency:'INR'}}</b><br><small>{{(r.nightlyRate || roomRateById(r.roomId)) | currency:'INR'}} / night</small></td><td><span class="badge {{r.bookingStatus}}">{{r.bookingStatus}}</span></td><td class="actions"><button (click)="edit(r)" [disabled]="r.bookingStatus === 'CHECKED_OUT'">Edit</button><button *ngIf="r.bookingStatus === 'CONFIRMED'" (click)="action(r, 'check-in')">Check in</button><button *ngIf="r.bookingStatus === 'CONFIRMED'" (click)="action(r, 'cancel')">Cancel</button><button *ngIf="r.bookingStatus === 'CHECKED_IN'" (click)="action(r, 'check-out')">Check out & clean</button><button class="danger-link" (click)="remove(r)" [disabled]="r.bookingStatus === 'CHECKED_IN'">Delete</button></td></tr>
     <tr *ngIf="!reservations.length"><td colspan="7" class="empty">No reservations yet.</td></tr>
   </tbody></table></div>
