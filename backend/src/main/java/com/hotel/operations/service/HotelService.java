@@ -7,7 +7,10 @@ import com.hotel.operations.exception.*;
 import com.hotel.operations.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import static java.util.stream.Collectors.toList;
 
@@ -89,7 +92,9 @@ public class HotelService {
         if (r.guestCount() > room.getRoomType().getMaxOccupancy()) throw new BusinessRuleException("Guest count exceeds the room's maximum occupancy.");
         BookingStatus status = r.bookingStatus() == null ? BookingStatus.CONFIRMED : r.bookingStatus();
         if (ACTIVE_BOOKINGS.contains(status) && !reservations.findOverlaps(room.getId(), r.checkInDate(), r.checkOutDate(), ACTIVE_BOOKINGS, ownId).isEmpty()) throw new BusinessRuleException("The room already has an overlapping active reservation.");
-        e.setReservationNumber(r.reservationNumber().trim()); e.setGuest(requireGuest(r.guestId())); e.setRoom(room); e.setCheckInDate(r.checkInDate()); e.setCheckOutDate(r.checkOutDate()); e.setGuestCount(r.guestCount()); e.setBookingStatus(status); e.setTotalAmount(r.totalAmount());
+        long nights = ChronoUnit.DAYS.between(r.checkInDate(), r.checkOutDate());
+        BigDecimal total = room.getRoomType().getBaseRate().multiply(BigDecimal.valueOf(nights)).setScale(2, RoundingMode.HALF_UP);
+        e.setReservationNumber(r.reservationNumber().trim()); e.setGuest(requireGuest(r.guestId())); e.setRoom(room); e.setCheckInDate(r.checkInDate()); e.setCheckOutDate(r.checkOutDate()); e.setGuestCount(r.guestCount()); e.setBookingStatus(status); e.setTotalAmount(total);
     }
     private void apply(HousekeepingTaskRequest r, HousekeepingTask e) { e.setRoom(requireRoom(r.roomId())); e.setReservation(r.reservationId() == null ? null : requireReservation(r.reservationId())); e.setTaskDate(r.taskDate()); e.setTaskType(r.taskType()); e.setAssignedTo(blankToNull(r.assignedTo())); e.setTaskStatus(r.taskStatus()); e.setRemarks(blankToNull(r.remarks())); }
     private void completeRoomIfNeeded(HousekeepingTask task) { if (task.getTaskStatus() == TaskStatus.COMPLETED) markRoomReadyWhenClean(task.getRoom()); }
@@ -104,6 +109,9 @@ public class HotelService {
     private RoomTypeResponse roomType(RoomType e) { return new RoomTypeResponse(e.getId(), e.getTypeName(), e.getDescription(), e.getBaseRate(), e.getMaxOccupancy()); }
     private RoomResponse room(Room e) { return new RoomResponse(e.getId(), e.getRoomNumber(), e.getFloor(), e.getRoomType().getId(), e.getRoomType().getTypeName(), e.getRoomStatus(), e.isActive()); }
     private GuestResponse guest(Guest e) { return new GuestResponse(e.getId(), e.getGuestCode(), e.getFullName(), e.getPhone(), e.getEmail(), e.getAddress(), e.getIdentityType(), e.getIdentityReference()); }
-    private ReservationResponse reservation(Reservation e) { return new ReservationResponse(e.getId(), e.getReservationNumber(), e.getGuest().getId(), e.getGuest().getFullName(), e.getRoom().getId(), e.getRoom().getRoomNumber(), e.getCheckInDate(), e.getCheckOutDate(), e.getGuestCount(), e.getBookingStatus(), e.getTotalAmount()); }
+    private ReservationResponse reservation(Reservation e) {
+        long nights = ChronoUnit.DAYS.between(e.getCheckInDate(), e.getCheckOutDate());
+        return new ReservationResponse(e.getId(), e.getReservationNumber(), e.getGuest().getId(), e.getGuest().getFullName(), e.getRoom().getId(), e.getRoom().getRoomNumber(), e.getCheckInDate(), e.getCheckOutDate(), e.getGuestCount(), e.getBookingStatus(), e.getRoom().getRoomType().getBaseRate(), nights, e.getTotalAmount());
+    }
     private HousekeepingTaskResponse task(HousekeepingTask e) { return new HousekeepingTaskResponse(e.getId(), e.getRoom().getId(), e.getRoom().getRoomNumber(), e.getReservation() == null ? null : e.getReservation().getId(), e.getReservation() == null ? null : e.getReservation().getReservationNumber(), e.getTaskDate(), e.getTaskType(), e.getAssignedTo(), e.getTaskStatus(), e.getRemarks()); }
 }

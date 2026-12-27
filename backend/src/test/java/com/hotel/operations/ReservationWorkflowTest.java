@@ -25,8 +25,11 @@ class ReservationWorkflowTest {
         var room = service.createRoom(new RoomRequest("101", 1, type.id(), RoomStatus.READY, true));
         var guest = service.createGuest(new GuestRequest("G-1", "Test Guest", null, "test@example.com", null, "Passport", "P-1"));
         LocalDate start = LocalDate.of(2027, 1, 10); LocalDate end = LocalDate.of(2027, 1, 13);
-        var booking = service.createReservation(new ReservationRequest("R-1", guest.id(), room.id(), start, end, 2, BookingStatus.CONFIRMED, new BigDecimal("300.00")));
-        assertThrows(BusinessRuleException.class, () -> service.createReservation(new ReservationRequest("R-2", guest.id(), room.id(), start.plusDays(1), end.plusDays(1), 1, BookingStatus.CONFIRMED, BigDecimal.ONE)));
+        var booking = service.createReservation(new ReservationRequest("R-1", guest.id(), room.id(), start, end, 2, BookingStatus.CONFIRMED));
+        assertEquals(new BigDecimal("300.00"), booking.totalAmount());
+        assertEquals(3, booking.nights());
+        assertEquals(new BigDecimal("100.00"), booking.nightlyRate());
+        assertThrows(BusinessRuleException.class, () -> service.createReservation(new ReservationRequest("R-2", guest.id(), room.id(), start.plusDays(1), end.plusDays(1), 1, BookingStatus.CONFIRMED)));
         service.checkIn(booking.id()); service.checkOut(booking.id());
         assertEquals(RoomStatus.CLEANING, service.room(room.id()).roomStatus());
         var task = service.tasks().get(0);

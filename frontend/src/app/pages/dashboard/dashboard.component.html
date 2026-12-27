@@ -1,10 +1,48 @@
-<section class="page-heading"><div><h2>Welcome back</h2><p>Today’s occupancy and room-readiness snapshot.</p></div><a routerLink="/reservations" class="button primary">New reservation</a></section>
-<p class="alert error" *ngIf="error">{{ error }}</p>
-<ng-container *ngIf="data as d"><section class="stat-grid">
-  <article class="stat"><span>Total rooms</span><strong>{{d.rooms}}</strong><small>Inventory managed</small></article>
-  <article class="stat success"><span>Ready rooms</span><strong>{{d.readyRooms}}</strong><small>Available for service</small></article>
-  <article class="stat warning"><span>Occupied</span><strong>{{d.occupiedRooms}}</strong><small>Guests in house</small></article>
-  <article class="stat danger"><span>Need cleaning</span><strong>{{d.cleaningRooms}}</strong><small>{{d.pendingHousekeepingTasks}} open tasks</small></article>
-</section><section class="panel split"><div><div class="panel-title"><div><h3>Rooms requiring attention</h3><p>Complete their cleaning tasks to make them ready.</p></div><a routerLink="/housekeeping">Open board →</a></div>
-  <div *ngIf="d.roomsRequiringCleaning.length; else allReady" class="room-list"><div *ngFor="let room of d.roomsRequiringCleaning"><b>Room {{room.roomNumber}}</b><span>{{room.roomTypeName}}</span><em class="badge CLEANING">Cleaning</em></div></div><ng-template #allReady><p class="empty">No rooms are awaiting cleaning.</p></ng-template>
-</div><div class="workflow"><p class="eyebrow">DAILY WORKFLOW</p><h3>{{d.activeReservations}} active stays</h3><p>Check guests in, check them out, then let housekeeping return rooms to ready status.</p><a routerLink="/reservations" class="button secondary">Manage stays</a></div></section></ng-container>
+<section class="page-heading dashboard-heading">
+  <div><p class="section-kicker">DAILY SNAPSHOT</p><h2>Good morning, team</h2><p>Keep an eye on stays, room readiness and today&rsquo;s priorities.</p></div>
+  <div class="dashboard-tools"><span class="updated" *ngIf="lastUpdated">Updated {{ lastUpdated }}</span><button type="button" class="icon-button refresh-button" (click)="refresh()" [disabled]="loading" aria-label="Refresh dashboard"><span [class.spinning]="loading" aria-hidden="true">↻</span></button></div>
+</section>
+
+<p class="alert error" *ngIf="error">{{ error }} <button type="button" (click)="refresh()">Try again</button></p>
+
+<ng-container *ngIf="data as d; else dashboardLoading">
+  <section class="stat-grid dashboard-stats" aria-label="Hotel status">
+    <a class="stat stat-link total" routerLink="/rooms"><span class="stat-icon building" aria-hidden="true">▦</span><span>Total rooms</span><strong>{{ d.rooms }}</strong><small>View room inventory <b>→</b></small></a>
+    <a class="stat stat-link success" routerLink="/rooms"><span class="stat-icon ready" aria-hidden="true">✓</span><span>Ready to sell</span><strong>{{ d.readyRooms }}</strong><small>{{ roomPercentage(d.readyRooms) }}% of inventory <b>→</b></small></a>
+    <a class="stat stat-link warning" routerLink="/reservations"><span class="stat-icon occupied" aria-hidden="true">⌂</span><span>Guests in house</span><strong>{{ d.occupiedRooms }}</strong><small>{{ d.activeReservations }} active stays <b>→</b></small></a>
+    <a class="stat stat-link danger" routerLink="/housekeeping"><span class="stat-icon cleaning" aria-hidden="true">✦</span><span>Need attention</span><strong>{{ d.cleaningRooms }}</strong><small>{{ d.pendingHousekeepingTasks }} open task{{ d.pendingHousekeepingTasks === 1 ? '' : 's' }} <b>→</b></small></a>
+  </section>
+
+  <section class="dashboard-grid">
+    <article class="panel readiness-panel">
+      <div class="panel-title"><div><p class="section-kicker">ROOM INVENTORY</p><h3>Today&rsquo;s room readiness</h3></div><a routerLink="/rooms">View all rooms <span aria-hidden="true">→</span></a></div>
+      <div class="readiness-summary"><strong>{{ roomPercentage(d.readyRooms) }}%</strong><span>of rooms are ready for arrivals</span></div>
+      <div class="readiness-track" role="img" [attr.aria-label]="d.readyRooms + ' ready, ' + d.occupiedRooms + ' occupied, ' + d.cleaningRooms + ' cleaning'">
+        <span class="segment-ready" [style.width.%]="roomPercentage(d.readyRooms)"></span>
+        <span class="segment-occupied" [style.width.%]="roomPercentage(d.occupiedRooms)"></span>
+        <span class="segment-cleaning" [style.width.%]="roomPercentage(d.cleaningRooms)"></span>
+        <span class="segment-other" [style.width.%]="roomPercentage(otherRooms)"></span>
+      </div>
+      <div class="readiness-legend">
+        <span><i class="legend-ready"></i>Ready <b>{{ d.readyRooms }}</b></span><span><i class="legend-occupied"></i>Occupied <b>{{ d.occupiedRooms }}</b></span><span><i class="legend-cleaning"></i>Cleaning <b>{{ d.cleaningRooms }}</b></span>
+      </div>
+    </article>
+
+    <article class="panel action-panel">
+      <div class="panel-title"><div><p class="section-kicker">QUICK ACTIONS</p><h3>What needs doing?</h3></div></div>
+      <a routerLink="/reservations" class="quick-action"><span class="quick-icon blue" aria-hidden="true">+</span><span><strong>Create reservation</strong><small>Book a stay or manage arrivals</small></span><b aria-hidden="true">→</b></a>
+      <a routerLink="/housekeeping" class="quick-action"><span class="quick-icon orange" aria-hidden="true">✦</span><span><strong>Update housekeeping</strong><small>{{ d.pendingHousekeepingTasks }} task{{ d.pendingHousekeepingTasks === 1 ? '' : 's' }} waiting</small></span><b aria-hidden="true">→</b></a>
+      <a routerLink="/guests" class="quick-action"><span class="quick-icon violet" aria-hidden="true">◉</span><span><strong>Guest directory</strong><small>Add or update guest profiles</small></span><b aria-hidden="true">→</b></a>
+    </article>
+  </section>
+
+  <section class="panel attention-panel">
+    <div class="panel-title"><div><p class="section-kicker">PRIORITY QUEUE</p><h3>Rooms requiring attention</h3><p>Complete a cleaning task to return a room to ready status.</p></div><a routerLink="/housekeeping" class="button secondary">Open housekeeping</a></div>
+    <div *ngIf="d.roomsRequiringCleaning.length; else allReady" class="room-list redesigned-room-list">
+      <div *ngFor="let room of d.roomsRequiringCleaning"><span class="room-number">{{ room.roomNumber }}</span><span><b>Room {{ room.roomNumber }}</b><small>{{ room.roomTypeName }}</small></span><em class="badge CLEANING">Cleaning</em><a routerLink="/housekeeping" class="row-action">Review <span aria-hidden="true">→</span></a></div>
+    </div>
+    <ng-template #allReady><div class="all-ready"><span aria-hidden="true">✓</span><div><strong>All rooms are ready</strong><p>There are no cleaning tasks blocking availability right now.</p></div></div></ng-template>
+  </section>
+</ng-container>
+
+<ng-template #dashboardLoading><section *ngIf="loading" class="stat-grid dashboard-stats skeleton-grid"><div class="stat skeleton-card" *ngFor="let card of [1,2,3,4]"><span></span><strong></strong><small></small></div></section></ng-template>

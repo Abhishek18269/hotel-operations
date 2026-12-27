@@ -17,7 +17,7 @@ public final class Requests {
                                @NotBlank @Size(max = 50) String identityType, @NotBlank @Size(max = 80) String identityReference) { }
     public record ReservationRequest(@NotBlank @Size(max = 30) String reservationNumber, @NotNull Long guestId, @NotNull Long roomId,
                                      @NotNull LocalDate checkInDate, @NotNull LocalDate checkOutDate, @NotNull @Min(1) Integer guestCount,
-                                     BookingStatus bookingStatus, @NotNull @DecimalMin(value = "0.00") BigDecimal totalAmount) { }
+                                     BookingStatus bookingStatus) { }
     public record HousekeepingTaskRequest(@NotNull Long roomId, Long reservationId, @NotNull LocalDate taskDate,
                                           @NotNull TaskType taskType, @Size(max = 100) String assignedTo,
                                           @NotNull TaskStatus taskStatus, @Size(max = 500) String remarks) { }

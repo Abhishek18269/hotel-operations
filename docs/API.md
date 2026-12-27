@@ -18,4 +18,6 @@ Reservation workflow endpoints:
 - `POST /reservations/{id}/check-out` — creates/refreshes a pending cleaning task and changes the room to `CLEANING`.
 - `POST /reservations/{id}/cancel`
 
+Reservation create and update requests do not accept `totalAmount`. The API calculates it from the selected room type's `baseRate` and the number of nights, and returns `nightlyRate`, `nights`, and `totalAmount` with each reservation.
+
 Active (`CONFIRMED` or `CHECKED_IN`) reservations cannot overlap for a room. A `409 Conflict` JSON response is returned when a business rule or relationship prevents an operation; malformed requests return `400`, unknown ids return `404` and successful creates return `201`.
